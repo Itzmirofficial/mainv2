@@ -1,83 +1,56 @@
-import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
-import { Send, Phone, Mail, MapPin } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Link } from 'react-router-dom';
+import { Send, Phone, Mail, MapPin, Loader2, Facebook, Twitter, Linkedin, Instagram } from 'lucide-react';
 import emailjs from '@emailjs/browser';
-import Section from '../components/ui/Section';
-import Button from '../components/ui/Button';
 
-// Types for form data and form status
-interface FormData {
-  name: string;
-  email: string;
-  phone: string;
-  company: string;
-  service: string;
-  message: string;
-}
+// --- Sub-components ---
+const AnimatedText = ({ text, className }) => {
+    const container = { hidden: { opacity: 0 }, visible: (i = 1) => ({ opacity: 1, transition: { staggerChildren: 0.04, delayChildren: 0.04 * i }})};
+    const child = { visible: { opacity: 1, y: 0, transition: { type: 'spring', damping: 12, stiffness: 100 }}, hidden: { opacity: 0, y: 20, transition: { type: 'spring', damping: 12, stiffness: 100 }}};
+    return ( <motion.div className={`overflow-hidden ${className}`} variants={container} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.8 }}> {text.split(' ').map((word, index) => (<motion.span key={index} className="inline-block mr-[0.25em]" variants={child}>{word}</motion.span>))} </motion.div> );
+};
 
-type FormStatus = 'success' | 'error' | 'sending' | null;
+const AnimatedInput = ({ id, label, value, onChange, type = 'text', as = 'input', required = false, ...props }) => {
+    const Component = as;
+    return (
+        <div className="relative">
+            <Component id={id} name={id} type={type} value={value} onChange={onChange} required={required} className="peer block w-full appearance-none bg-transparent pt-3 pb-2 focus:outline-none" placeholder=" " {...props} />
+            <label htmlFor={id} className={`absolute top-3 left-0 text-slate-500 transition-all duration-300 pointer-events-none peer-focus:-top-3 peer-focus:text-sm peer-focus:text-blue-600 peer-placeholder-shown:top-3 peer-placeholder-shown:text-base peer-placeholder-shown:text-slate-500 -top-3 text-sm text-blue-600`}>
+                {label}
+            </label>
+            <div className="absolute bottom-0 left-0 h-0.5 w-full bg-slate-200" />
+            <div className="absolute bottom-0 left-0 h-0.5 w-full bg-blue-600 scale-x-0 peer-focus:scale-x-100 transition-transform duration-300" />
+        </div>
+    );
+};
 
 const ContactPage = () => {
   useEffect(() => {
     document.title = 'Contact Us | SFON Technologies';
     window.scrollTo(0, 0);
-    
-    // Initialize EmailJS
-    emailjs.init("D_oAoKvLaE1KVEVGB"); // Replace with your EmailJS public key
+    emailjs.init("D_oAoKvLaE1KVEVGB"); // Your EmailJS public key
   }, []);
 
-  const [formData, setFormData] = useState<FormData>({
-    name: '',
-    email: '',
-    phone: '',
-    company: '',
-    service: '',
-    message: '',
-  });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', company: '', service: '', message: '' });
+  const [formStatus, setFormStatus] = useState(null);
 
-  const [formStatus, setFormStatus] = useState<FormStatus>(null);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setFormStatus('sending');
-
     try {
-      // EmailJS configuration
-      const templateParams = {
-        from_name: formData.name,
-        from_email: formData.email,
-        phone: formData.phone,
-        company: formData.company,
-        service: formData.service,
-        message: formData.message,
-        to_email: 'khanmirabdulaziz1@gmail.com', // Your email
-      };
-
-      const result = await emailjs.send(
-        'service_r2gaxbi',    // Replace with your EmailJS service ID
-        'template_rd9tpdg',   // Replace with your EmailJS template ID
-        templateParams
-      );
+      const templateParams = { from_name: formData.name, from_email: formData.email, phone: formData.phone, company: formData.company, service: formData.service, message: formData.message, to_email: 'khanmirabdulaziz1@gmail.com' };
+      const result = await emailjs.send('service_r2gaxbi', 'template_rd9tpdg', templateParams);
 
       if (result.status === 200) {
         setFormStatus('success');
-        // Reset form after successful submission
-        setFormData({
-          name: '',
-          email: '',
-          phone: '',
-          company: '',
-          service: '',
-          message: '',
-        });
-      } else {
-        setFormStatus('error');
-      }
+        setFormData({ name: '', email: '', phone: '', company: '', service: '', message: '' });
+      } else { setFormStatus('error'); }
     } catch (error) {
       console.error('Email sending failed:', error);
       setFormStatus('error');
@@ -85,268 +58,144 @@ const ContactPage = () => {
   };
 
   const contactInfo = [
-    {
-      icon: <Phone className="h-6 w-6" />,
-      title: 'Phone',
-      details: ['040-45087316'],
-    },
-    {
-      icon: <Mail className="h-6 w-6" />,
-      title: 'Email',
-      details: ['info@sfontechnologies.com', 'support@sfontechnologies.com'],
-    },
-    {
-      icon: <MapPin className="h-6 w-6" />,
-      title: 'Address',
-      details: ['#8-1-347 to 351, Unit 5, 4th Floor, Shaikpet Road Tolichowki, Hyderabad, Telangana -500008'],
-    },
+    { icon: <Phone />, title: 'Phone', details: ['040-45087316'] },
+    { icon: <Mail />, title: 'Email', details: ['info@sfontechnologies.com'] },
   ];
 
   return (
-    <>
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 bg-hero-pattern bg-cover bg-center">
-        <div className="absolute inset-0 bg-gradient-to-br from-dark-950/80 to-dark-900/40 z-0"></div>
-        <div className="container mx-auto px-4 relative z-10">
-          <div className="max-w-3xl">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Contact Us</h1>
-            <p className="text-xl text-gray-300">Get in touch with our team to discuss how we can help with your technology needs.</p>
-          </div>
+    <div className="bg-slate-50 font-sans text-black">
+      {/* --- Hero Section --- */}
+      <div className="relative container mx-auto flex min-h-[70vh] flex-col items-center justify-center text-center p-4 overflow-hidden">
+        <motion.div className="absolute top-[10%] left-[10%] w-72 h-72 bg-blue-300/30 rounded-full blur-3xl" animate={{ scale: [1, 1.2, 1], y: [0, 20, 0]}} transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }} />
+        <motion.div className="absolute bottom-[20%] right-[15%] w-64 h-64 bg-purple-300/30 rounded-full blur-3xl" animate={{ scale: [1, 1.1, 1], x: [0, -20, 0]}} transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut', delay: 2 }} />
+        <div className="relative z-10">
+            <h1 className="text-6xl font-bold tracking-tighter sm:text-8xl lg:text-9xl"><AnimatedText text="Let's Connect." /></h1>
+            <AnimatedText text="We're here to answer your questions and help you build the future." className="mt-8 max-w-3xl text-xl text-slate-600" />
         </div>
-      </section>
+      </div>
 
-      <Section>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Contact Form */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
+      {/* --- Main Contact Section --- */}
+      <div className="container mx-auto px-4 pb-24">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-5">
+          {/* Left: Form */}
+          <motion.div 
+            className="lg:col-span-3 bg-white p-8 sm:p-12 rounded-2xl border border-slate-200 shadow-lg"
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: 'easeOut' }}
           >
-            <div className="glass-card p-8">
-              <h2 className="text-2xl font-bold mb-6">Send Us a Message</h2>
-              
-              {formStatus === 'success' && (
-                <div className="mb-6 p-4 bg-success-900/20 border border-success-700 rounded-lg text-success-400">
-                  Your message has been sent successfully! We'll get back to you soon.
+              <h2 className="text-4xl font-bold mb-8">Start a Conversation</h2>
+              <AnimatePresence>
+                {formStatus && (
+                  <motion.div initial={{ opacity: 0, height: 0, marginBottom: 0 }} animate={{ opacity: 1, height: 'auto', marginBottom: '24px' }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} className={`p-4 rounded-lg text-center ${formStatus === 'success' ? 'bg-green-100 text-green-800' : formStatus === 'error' ? 'bg-red-100 text-red-800' : 'bg-blue-100 text-blue-800'}`}>
+                    {formStatus === 'success' && "Your message has been sent! We'll be in touch soon."}
+                    {formStatus === 'error' && "There was an error. Please try again."}
+                    {formStatus === 'sending' && "Sending your message..."}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <form onSubmit={handleSubmit} className="space-y-10">
+                <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
+                  <AnimatedInput id="name" label="Your Name*" value={formData.name} onChange={handleChange} required />
+                  <AnimatedInput id="email" label="Email Address*" type="email" value={formData.email} onChange={handleChange} required />
                 </div>
-              )}
-
-              {formStatus === 'error' && (
-                <div className="mb-6 p-4 bg-error-900/20 border border-error-700 rounded-lg text-error-400">
-                  There was an error sending your message. Please try again.
+                <div className="grid grid-cols-1 gap-10 sm:grid-cols-2">
+                  <AnimatedInput id="phone" label="Phone Number" type="tel" value={formData.phone} onChange={handleChange} />
+                  <AnimatedInput id="company" label="Company Name" value={formData.company} onChange={handleChange} />
                 </div>
-              )}
-
-              {formStatus === 'sending' && (
-                <div className="mb-6 p-4 bg-primary-900/20 border border-primary-700 rounded-lg text-primary-400">
-                  Sending your message...
+                <div className="relative">
+                    <select id="service" name="service" value={formData.service} onChange={handleChange} className="peer block w-full appearance-none bg-transparent pt-3 pb-2 focus:outline-none border-b border-slate-200 focus:border-blue-600">
+                        <option value="">Select a service</option><option value="fintech">FinTech</option><option value="healthcare">Healthcare</option><option value="saas">SaaS</option><option value="other">Other</option>
+                    </select>
+                    <label htmlFor="service" className="absolute -top-3 left-0 text-sm text-blue-600">Service of Interest</label>
                 </div>
-              )}
-
-              <form onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-400 mb-1">
-                      Your Name*
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      required
-                      value={formData.name}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-400 mb-1">
-                      Email Address*
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      required
-                      value={formData.email}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
-                  <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-400 mb-1">
-                      Phone Number
-                    </label>
-                    <input
-                      type="tel"
-                      id="phone"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
-                    />
-                  </div>
-                  
-                  <div>
-                    <label htmlFor="company" className="block text-sm font-medium text-gray-400 mb-1">
-                      Company Name
-                    </label>
-                    <input
-                      type="text"
-                      id="company"
-                      name="company"
-                      value={formData.company}
-                      onChange={handleChange}
-                      className="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
-                    />
-                  </div>
-                </div>
-
-                <div className="mb-6">
-                  <label htmlFor="service" className="block text-sm font-medium text-gray-400 mb-1">
-                    Service of Interest
-                  </label>
-                  <select
-                    id="service"
-                    name="service"
-                    value={formData.service}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
-                  >
-                    <option value="">Select a service</option>
-                    <option value="fintech">FinTech Solutions</option>
-                    <option value="healthcare">Healthcare Technology</option>
-                    <option value="saas">SaaS Development</option>
-                    <option value="it">IT Consulting</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-
-                <div className="mb-6">
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-400 mb-1">
-                    Your Message*
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={5}
-                    required
-                    value={formData.message}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-dark-700 border border-dark-600 rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary-600 focus:border-transparent"
-                  ></textarea>
-                </div>
-
-                <Button 
-                  type="submit" 
-                  variant="primary" 
-                  fullWidth 
-                  icon={<Send size={16} />}
-                  iconPosition="right"
-                  disabled={formStatus === 'sending'}
-                >
-                  {formStatus === 'sending' ? 'Sending...' : 'Send Message'}
-                </Button>
+                <AnimatedInput id="message" label="Your Message*" as="textarea" rows={4} value={formData.message} onChange={handleChange} required />
+                <motion.button type="submit" disabled={formStatus === 'sending'} data-hover className="w-full flex items-center justify-center gap-2 rounded-full bg-black px-8 py-4 text-lg font-bold text-white" whileHover={{ scale: 1.02 }} transition={{ type: 'spring', stiffness: 300 }}>
+                  <AnimatePresence mode="wait">{formStatus === 'sending' ? (<motion.div key="loader"><Loader2 className="animate-spin" /></motion.div>) : (<motion.div key="text" className="flex items-center gap-2">Send Message <Send size={18} /></motion.div>)}</AnimatePresence>
+                </motion.button>
               </form>
-            </div>
           </motion.div>
 
-          {/* Contact Information */}
-          <div>
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.2 }}
-              className="glass-card p-8 mb-8"
-            >
-              <h2 className="text-2xl font-bold mb-6">Contact Information</h2>
-              <div className="space-y-6">
-                {contactInfo.map((info, index) => (
-                  <div key={index} className="flex">
-                    <div className="w-12 h-12 rounded-full bg-primary-900/30 flex items-center justify-center text-primary-400 mr-4">
-                      {info.icon}
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-semibold mb-1">{info.title}</h3>
-                      {info.details.map((detail, i) => (
-                        <p key={i} className="text-gray-400">{detail}</p>
-                      ))}
-                    </div>
+          {/* Right: Contact Info */}
+          <div className="lg:col-span-2 space-y-8 lg:pt-16">
+              <motion.div initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.2, ease: 'easeOut' }}>
+                  <div className="space-y-6">
+                      {contactInfo.map((info, i) => (<div key={i} className="flex items-start gap-6"><div className="flex h-12 w-12 items-center justify-center rounded-full bg-white text-blue-600 border border-slate-200 shadow-sm">{info.icon}</div><div><h3 className="text-xl font-bold text-black">{info.title}</h3>{info.details.map((detail, j) => ( <a href={info.title === 'Phone' ? `tel:${detail}` : `mailto:${detail}`} key={j} className="text-slate-600 text-lg hover:text-blue-600 transition-colors">{detail}</a> ))}</div></div>))}
                   </div>
-                ))}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.3 }}
-              className="glass-card p-8"
-            >
-              <div className="mt-6 pt-6 border-t border-dark-600">
-                <h3 className="text-lg font-semibold mb-2">Follow Us</h3>
-                <div className="flex space-x-4">
-                  <a href="#" className="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center text-gray-400 hover:text-primary-400 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
-                    </svg>
-                  </a>
-                  <a href="#" className="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center text-gray-400 hover:text-primary-400 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
-                    </svg>
-                  </a>
-                  <a href="#" className="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center text-gray-400 hover:text-primary-400 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
-                      <rect x="2" y="9" width="4" height="12"></rect>
-                      <circle cx="4" cy="4" r="2"></circle>
-                    </svg>
-                  </a>
-                  <a href="#" className="w-10 h-10 rounded-full bg-dark-700 flex items-center justify-center text-gray-400 hover:text-primary-400 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
-                      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
-                      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
-                    </svg>
-                  </a>
-                </div>
-              </div>
-            </motion.div>
+              </motion.div>
+              <motion.div initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: 0.4, ease: 'easeOut' }}>
+                  <h3 className="text-xl font-bold text-black mb-4 mt-12">Follow Us</h3>
+                  <div className="flex space-x-2">
+                      <a href="#" className="p-2 text-slate-500 hover:text-blue-600 transition-colors"><Facebook /></a>
+                      <a href="#" className="p-2 text-slate-500 hover:text-blue-600 transition-colors"><Twitter /></a>
+                      <a href="#" className="p-2 text-slate-500 hover:text-blue-600 transition-colors"><Linkedin /></a>
+                      <a href="#" className="p-2 text-slate-500 hover:text-blue-600 transition-colors"><Instagram /></a>
+                  </div>
+              </motion.div>
           </div>
         </div>
-      </Section>
+      </div>
 
-      {/* Map Section - Google Maps Integration */}
-      <section className="py-12">
+      {/* --- FINAL REDESIGNED Map & Contact Section (Light Theme) --- */}
+      <section className="bg-white border-t border-slate-200 py-24 sm:py-32">
         <div className="container mx-auto px-4">
-          <div className="w-full h-96 bg-dark-700 rounded-xl overflow-hidden">
-            <iframe 
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3807.1615776716685!2d78.40470297331825!3d17.40403180232911!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb97e803d9d9ad%3A0xa51f9579bc35d196!2sSFON%20Technologies%20LLP!5e0!3m2!1sen!2sin!4v1751952805152!5m2!1sen!2sin" 
-              width="100%" 
-              height="100%" 
-              style={{ border: 0 }} 
-              loading="lazy" 
-              referrerPolicy="no-referrer-when-downgrade"
-              title="SFON Technologies Office Location"
-              className="w-full h-full"
-            ></iframe>
-          </div>
-          <div className="mt-4 text-center">
-            <p className="text-gray-300">
-              <MapPin className="inline-block h-5 w-5 text-primary-400 mr-1" />
-              #8-1-347 to 351, Unit 5, 4th Floor, Shaikpet Road Tolichowki, Hyderabad, Telangana -500008
-            </p>
-          </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                {/* Left Column: Info */}
+                <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.8, ease: 'easeOut' }}>
+                    <h2 className="text-5xl font-bold tracking-tighter text-black">Visit Us</h2>
+                    <p className="mt-4 text-xl text-slate-600">Our doors are always open for a coffee and a conversation about the future.</p>
+                    <div className="mt-12 space-y-6">
+                        <div className="flex items-start gap-4">
+                            <MapPin className="h-6 w-6 text-blue-600 mt-1"/>
+                            <div>
+                                <h3 className="text-lg font-bold">Headquarters</h3>
+                                <p className="text-slate-600">#8-1-347 to 351, Unit 5, 4th Floor, Shaikpet Road Tolichowki, Hyderabad, Telangana -500008, India</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-4">
+                            <Mail className="h-6 w-6 text-blue-600 mt-1"/>
+                            <div>
+                                <h3 className="text-lg font-bold">General Inquiries</h3>
+                                <a href="mailto:info@sfontechnologies.com" className="text-slate-600 hover:text-blue-600 transition-colors">info@sfontechnologies.com</a>
+                            </div>
+                        </div>
+                    </div>
+                     <a 
+                        href="https://www.google.com/maps/place/SFON+TECHNOLOGIES+LLP/@17.404245,78.40939,17z/data=!3m1!4b1!4m6!3m5!1s0x3bcb963e6368d87b:0x5346059c32411e3!8m2!3d17.404245!4d78.4119649!16s%2Fg%2F11h877197h?entry=ttu" 
+                        target="_blank" 
+                        rel="noopener noreferrer" 
+                        className="inline-flex items-center gap-2 mt-8 font-semibold text-blue-600"
+                        data-hover
+                      >
+                        Get Directions
+                      </a>
+                </motion.div>
+
+                {/* Right Column: Map */}
+                <motion.div 
+                    className="h-96 w-full rounded-2xl overflow-hidden border border-slate-200"
+                    initial={{ opacity: 0, scale: 0.9 }} 
+                    whileInView={{ opacity: 1, scale: 1 }} 
+                    viewport={{ once: true }} 
+                    transition={{ duration: 0.8, ease: 'easeOut' }}
+                >
+                    <iframe 
+                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3807.1615776716685!2d78.40470297331825!3d17.40403180232911!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bcb97e803d9d9ad%3A0xa51f9579bc35d196!2sSFON%20Technologies%20LLP!5e0!3m2!1sen!2sin!4v1751952805152!5m2!1sen!2sin"
+                        width="100%" 
+                        height="100%" 
+                        style={{ border: 0, filter: 'grayscale(0.9)' }} // CORRECTED: Subtle grayscale for light theme
+                        allowFullScreen 
+                        loading="lazy" 
+                        referrerPolicy="no-referrer-when-downgrade"
+                        title="SFON Technologies Office Location"
+                    ></iframe>
+                </motion.div>
+            </div>
         </div>
       </section>
-    </>
+    </div>
   );
 };
 
-export default ContactPage; 
+export default ContactPage;

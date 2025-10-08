@@ -124,37 +124,37 @@ const ChatBot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-24 right-6 z-50 w-96 max-w-[calc(100vw-2rem)] bg-dark-800 rounded-2xl shadow-xl border border-dark-700 overflow-hidden"
+            className="fixed bottom-24 right-6 z-50 w-96 max-w-[calc(100vw-2rem)] bg-light-100 rounded-2xl shadow-xl border border-light-300 overflow-hidden"
           >
             {/* Header */}
-            <div className="p-4 bg-dark-900 border-b border-dark-700 flex items-center justify-between">
+            <div className="p-4 bg-light-200 border-b border-light-300 flex items-center justify-between">
               <div className="flex items-center">
                 <div className="w-10 h-10 rounded-full bg-primary-600/20 flex items-center justify-center mr-3">
-                  <MessageSquare className="w-5 h-5 text-primary-400" />
+                  <MessageSquare className="w-5 h-5 text-primary-600" />
                 </div>
                 <div>
-                  <h3 className="font-semibold">SFON AI Assistant</h3>
-                  <p className="text-sm text-gray-400">Always here to help</p>
+                  <h3 className="font-semibold text-light-900">SFON AI Assistant</h3>
+                  <p className="text-sm text-light-700">Always here to help</p>
                 </div>
               </div>
               <div className="flex items-center space-x-2">
                 <button
                   onClick={toggleSound}
-                  className="text-gray-400 hover:text-white transition-colors p-2"
+                  className="text-light-700 hover:text-light-900 transition-colors p-2"
                   title={isSoundEnabled ? 'Mute notifications' : 'Unmute notifications'}
                 >
                   {isSoundEnabled ? <Volume2 size={18} /> : <VolumeX size={18} />}
                 </button>
                 <button
                   onClick={clearMessages}
-                  className="text-gray-400 hover:text-white transition-colors p-2"
+                  className="text-light-700 hover:text-light-900 transition-colors p-2"
                   title="Clear chat"
                 >
                   <RefreshCw size={18} />
                 </button>
                 <button
                   onClick={toggleChat}
-                  className="text-gray-400 hover:text-white transition-colors p-2"
+                  className="text-light-700 hover:text-light-900 transition-colors p-2"
                   title="Minimize chat"
                 >
                   <MinusCircle size={18} />
@@ -182,25 +182,25 @@ const ChatBot = () => {
                     }`}
                   >
                     {message.role === 'user' ? (
-                      <div className="w-4 h-4 rounded-full bg-secondary-400" />
+                      <div className="w-4 h-4 rounded-full bg-secondary-500" />
                     ) : (
-                      <MessageSquare className="w-4 h-4 text-primary-400" />
+                      <MessageSquare className="w-4 h-4 text-primary-600" />
                     )}
                   </div>
                   <div className="max-w-[75%]">
                     <div
                       className={`p-3 rounded-lg ${
                         message.role === 'user'
-                          ? 'bg-secondary-600/20 rounded-tr-none'
-                          : 'bg-dark-700/50 rounded-tl-none'
+                          ? 'bg-secondary-600/20 text-light-900 rounded-tr-none'
+                          : 'bg-light-200/50 text-light-800 rounded-tl-none'
                       }`}
                     >
-                      <ReactMarkdown className="text-sm prose prose-invert max-w-none">
+                      <ReactMarkdown className="text-sm prose max-w-none">
                         {message.content}
                       </ReactMarkdown>
                     </div>
                     <div
-                      className={`text-xs text-gray-500 mt-1 ${
+                      className={`text-xs text-light-600 mt-1 ${
                         message.role === 'user' ? 'text-right' : 'text-left'
                       }`}
                     >
@@ -214,13 +214,13 @@ const ChatBot = () => {
               {isTyping && (
                 <div className="flex items-start">
                   <div className="w-8 h-8 rounded-full bg-primary-600/20 flex items-center justify-center mr-3 mt-1">
-                    <Loader2 className="w-4 h-4 text-primary-400 animate-spin" />
+                    <Loader2 className="w-4 h-4 text-primary-600 animate-spin" />
                   </div>
-                  <div className="flex-1 bg-dark-700/50 rounded-lg rounded-tl-none p-3">
+                  <div className="flex-1 bg-light-200/50 rounded-lg rounded-tl-none p-3">
                     <div className="flex space-x-2">
-                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" />
-                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-100" />
-                      <span className="w-2 h-2 bg-gray-400 rounded-full animate-bounce delay-200" />
+                      <span className="w-2 h-2 bg-light-700 rounded-full animate-bounce" />
+                      <span className="w-2 h-2 bg-light-700 rounded-full animate-bounce delay-100" />
+                      <span className="w-2 h-2 bg-light-700 rounded-full animate-bounce delay-200" />
                     </div>
                   </div>
                 </div>
@@ -244,14 +244,14 @@ const ChatBot = () => {
             </AnimatePresence>
 
             {/* Input Form */}
-            <form onSubmit={handleSubmit} className="p-4 border-t border-dark-700">
+            <form onSubmit={handleSubmit} className="p-4 border-t border-light-300">
               <div className="flex items-end space-x-2">
                 <div className="flex-1 relative">
                   <TextareaAutosize
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     placeholder="Type your message..."
-                    className="w-full bg-dark-700 border border-dark-600 rounded-lg px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary-600 resize-none max-h-32"
+                    className="w-full bg-light-200 border border-light-300 rounded-lg px-4 py-2 text-sm text-light-900 focus:outline-none focus:ring-2 focus:ring-primary-600 resize-none max-h-32"
                     maxRows={4}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && !e.shiftKey) {
@@ -260,7 +260,7 @@ const ChatBot = () => {
                       }
                     }}
                   />
-                  <div className="absolute right-2 bottom-2 text-xs text-gray-500">
+                  <div className="absolute right-2 bottom-2 text-xs text-light-600">
                     Press Enter to send, Shift + Enter for new line
                   </div>
                 </div>

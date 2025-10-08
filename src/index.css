@@ -8,11 +8,11 @@
   }
 
   body {
-    @apply bg-dark-900 text-gray-100 font-sans;
+    @apply bg-gradient-to-br from-blue-50 via-cyan-50 to-blue-100 text-gray-900 font-sans min-h-screen;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    @apply font-display font-bold;
+    @apply font-bold text-gray-950;
   }
 
   h1 {
@@ -38,6 +38,10 @@
   h6 {
     @apply text-base md:text-lg;
   }
+
+  p {
+    @apply text-gray-800;
+  }
 }
 
 @layer components {
@@ -46,27 +50,27 @@
   }
 
   .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-secondary-400 via-primary-400 to-accent-400 animate-text-gradient;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-700 via-cyan-700 to-teal-700;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center px-6 py-3 rounded-lg font-medium transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-dark-900;
+    @apply inline-flex items-center justify-center px-6 py-3 rounded-xl font-semibold transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 shadow-md hover:shadow-xl transform hover:-translate-y-0.5;
   }
 
   .btn-primary {
-    @apply btn bg-primary-600 hover:bg-primary-700 text-white focus:ring-primary-600;
+    @apply btn bg-blue-600 hover:bg-blue-700 text-white focus:ring-blue-500;
   }
 
   .btn-secondary {
-    @apply btn bg-secondary-600 hover:bg-secondary-700 text-white focus:ring-secondary-600;
+    @apply btn bg-cyan-600 hover:bg-cyan-700 text-white focus:ring-cyan-500;
   }
 
   .btn-outline {
-    @apply btn border border-gray-600 hover:border-primary-600 hover:text-primary-600 focus:ring-primary-600;
+    @apply btn bg-white border-2 border-blue-600 text-blue-700 hover:bg-blue-600 hover:text-white focus:ring-blue-500;
   }
 
   .glass-card {
-    @apply bg-dark-800/60 backdrop-blur-md rounded-2xl shadow-glass border border-dark-600/50;
+    @apply bg-white/90 backdrop-blur-xl rounded-3xl shadow-xl border border-blue-200 hover:shadow-2xl transition-all duration-300;
   }
 
   .section {
@@ -74,6 +78,6 @@
   }
 
   .section-title {
-    @apply mb-12 text-center;
+    @apply mb-12 text-center text-gray-950;
   }
 }
